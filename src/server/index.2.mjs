@@ -853,8 +853,9 @@ var server = http.createServer((req, res) => {
     const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
     const type = TYPES3[ext] || "application/octet-stream";
     // 40.7: a URL with ?v= changes whenever the file does (every script / model / texture link carries one), so the
-    // browser may keep it a year without asking; unversioned files keep the one-day cache, HTML is always revalidated
-    const cc = ext === ".html" ? "no-cache" : url.searchParams.has("v") ? "public, max-age=31536000, immutable" : "public, max-age=86400";
+    // browser may keep it without asking; unversioned files keep the one-day cache, HTML is always revalidated.
+    // 30 days, not a year: if a file is ever changed without bumping its ?v=, players are not stuck with it for long.
+    const cc = ext === ".html" ? "no-cache" : url.searchParams.has("v") ? "public, max-age=2592000, immutable" : "public, max-age=86400";
     if (String(req.headers["if-none-match"] || "").split(/\s*,\s*/).includes(etag)) {
       res.writeHead(304, { ...SEC, etag, "cache-control": cc, vary: "Accept-Encoding" });
       return res.end();
