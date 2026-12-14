@@ -113,7 +113,8 @@
   var cached = null;
   function loadTower(cb) {
     if (cached) return cb(cached);
-    if (!T.GLTFLoader) { S.errors++; S.lastError = 'GLTFLoader missing'; return; }
+    // 40.13: wait for the loader instead of giving up for the whole session (the tower then never appeared)
+    if (!T.GLTFLoader) { S.waits = (S.waits || 0) + 1; if (S.waits > 60) { S.errors++; S.lastError = 'GLTFLoader missing'; return; } setTimeout(function () { loadTower(cb); }, 500); return; }
     var t0 = performance.now();
     fetch(GLB).then(function (r) { if (!r.ok) throw new Error('GLB ' + r.status); return r.arrayBuffer(); })
       .then(function (ab) { return new Promise(function (res, rej) { new T.GLTFLoader().parse(ab, '', res, rej); }); })

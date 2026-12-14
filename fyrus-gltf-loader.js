@@ -2344,7 +2344,9 @@
 				texture.flipY = false;
 				if ( textureDef.name ) texture.name = textureDef.name; // When there is definitely no alpha channel in the texture, set THREE.RGBFormat to save space.
 
-				if ( ! hasAlpha ) texture.format = THREE.RGBFormat;
+				// 40.13: THREE.RGBFormat was removed in r137; on r149 this set format = undefined, so three dropped the sRGB
+				// decode of every opaque glTF texture (Skyline One tower: 29 textures, washed-out colours, console warnings)
+				if ( ! hasAlpha && THREE.RGBFormat !== undefined ) texture.format = THREE.RGBFormat;
 				const samplers = json.samplers || {};
 				const sampler = samplers[ textureDef.sampler ] || {};
 				texture.magFilter = WEBGL_FILTERS[ sampler.magFilter ] || THREE.LinearFilter;

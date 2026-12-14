@@ -8,7 +8,7 @@
   function loadLoader() {
     if (window.THREE && window.THREE.GLTFLoader) return Promise.resolve(window.THREE.GLTFLoader);
     if (loaderPromise) return loaderPromise;
-    loaderPromise = new Promise(function (resolve, reject) { var s=document.createElement('script'); s.src='/fyrus-gltf-loader.js?v=1.0.0'; s.onload=function(){ window.THREE&&window.THREE.GLTFLoader?resolve(window.THREE.GLTFLoader):reject(new Error('GLTFLoader unavailable')); }; s.onerror=reject; document.head.appendChild(s); });
+    loaderPromise = new Promise(function (resolve, reject) { var s=document.createElement('script'); s.src='/fyrus-gltf-loader.js?v=1.0.1'; s.onload=function(){ window.THREE&&window.THREE.GLTFLoader?resolve(window.THREE.GLTFLoader):reject(new Error('GLTFLoader unavailable')); }; s.onerror=reject; document.head.appendChild(s); });
     return loaderPromise;
   }
   function world() { return window.__fyrusW && window.__fyrusW.player && window.__fyrusW.world ? window.__fyrusW : null; }

@@ -75,7 +75,7 @@
   function place(w, c) { w.at = c; w.prev = null; w.crossing = false; w.cross = null; w.hurried = false; w.pause = 0; w.pendingEmote = null; w.edgeFrom = null; w.pos.set(c.x + (Math.random() - 0.5), 0, c.z + (Math.random() - 0.5)); pickNext(w); }
   async function start() {
     T = window.THREE; W = window.__fyrusW;
-    if (!T.GLTFLoader) await load('/fyrus-gltf-loader.js?v=1.0.0');
+    if (!T.GLTFLoader) await load('/fyrus-gltf-loader.js?v=1.0.1');
     if (!window.__fyrusLoco20) await load('/fyrus-avatar20.js?v=20.16');
     if (!T.GLTFLoader || !window.__fyrusLoco20) { S.errors++; S.lastError = 'loader'; return; }
     group = new T.Group(); group.name = 'p22-peds';

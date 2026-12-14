@@ -23,11 +23,15 @@
 
   function three() { T = T || window.THREE; return T; }
   function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  var needP = null;
   function need() {
     var p = Promise.resolve();
-    if (!three().GLTFLoader) p = p.then(function () { return loadScript('/fyrus-gltf-loader.js?v=1.0.0'); });
-    if (!window.__fyrusLoco20) p = p.then(function () { return loadScript('/fyrus-avatar20.js?v=20.16'); });
-    return p;
+    // 40.13: one shared promise; this ran for every character created before the loaders were in, adding a script each time
+    if (needP) return needP;
+    if (!three().GLTFLoader) p = p.then(function () { return three().GLTFLoader || loadScript('/fyrus-gltf-loader.js?v=1.0.1'); });
+    if (!window.__fyrusLoco20) p = p.then(function () { return window.__fyrusLoco20 || loadScript('/fyrus-avatar20.js?v=20.16'); });
+    needP = p.then(function (v) { return v; }, function (e) { needP = null; throw e; });
+    return needP;
   }
   function parse(url) {
     if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })

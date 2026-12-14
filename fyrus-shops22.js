@@ -140,7 +140,7 @@
   async function loadVendors() {
     if (vLoading || VOFF) return; vLoading = true;
     try {
-      if (!T.GLTFLoader) await vload('/fyrus-gltf-loader.js?v=1.0.0');
+      if (!T.GLTFLoader) await vload('/fyrus-gltf-loader.js?v=1.0.1');
       if (!window.__fyrusLoco20) await vload('/fyrus-avatar20.js?v=20.16');
       for (var i = 0; i < VNAMES.length; i++) {
         var H32 = window.__fyrusHuman32;
