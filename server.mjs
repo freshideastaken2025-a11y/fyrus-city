@@ -9917,16 +9917,34 @@ var server = http.createServer((req, res) => {
   if (!file.startsWith(PUBLIC) || !fs2.existsSync(file) || fs2.statSync(file).isDirectory()) file = path2.join(PUBLIC, "index.html");
   try {
     const st = fs2.statSync(file);
+    const ext = path2.extname(file);
+    // 40.4: ETag + 304 (index.html is no-cache, so every return visit re-downloaded ~480 KB); Brotli when the browser
+    // takes it (~25% smaller than gzip); only text is compressed and kept in memory - images/models stream from disk
+    // (before, every PNG/GLB was gzipped at level 9 and held twice in RAM).
+    const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+    const type = TYPES3[ext] || "application/octet-stream";
+    const cc = ext === ".html" ? "no-cache" : "public, max-age=86400";
+    if (String(req.headers["if-none-match"] || "").split(/\s*,\s*/).includes(etag)) {
+      res.writeHead(304, { ...SEC, etag, "cache-control": cc, vary: "Accept-Encoding" });
+      return res.end();
+    }
+    if (!/^\.(html|js|mjs|css|svg|json|xml|txt|webmanifest)$/.test(ext)) {
+      res.writeHead(200, { ...SEC, "content-type": type, "cache-control": cc, etag, "content-length": st.size });
+      if (req.method === "HEAD") return res.end();
+      return fs2.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+    }
     let c = gzCache.get(file);
     if (!c || c.mtime !== st.mtimeMs) {
       const raw = fs2.readFileSync(file);
-      c = { raw, gz: zlib2.gzipSync(raw, { level: 9 }), mtime: st.mtimeMs };
+      c = { raw, gz: zlib2.gzipSync(raw, { level: 9 }), br: null, mtime: st.mtimeMs };
       gzCache.set(file, c);
     }
-    const ext = path2.extname(file);
-    const gz = /\bgzip\b/.test(String(req.headers["accept-encoding"] || "")) && /html|js|css|svg|json|xml|txt/.test(ext);
-    res.writeHead(200, { ...SEC, "content-type": TYPES3[ext] || "application/octet-stream", "cache-control": ext === ".html" ? "no-cache" : "public, max-age=86400", ...gz ? { "content-encoding": "gzip", vary: "Accept-Encoding" } : {} });
-    res.end(gz ? c.gz : c.raw);
+    const ae = String(req.headers["accept-encoding"] || "");
+    const enc = /\bbr\b/.test(ae) ? "br" : /\bgzip\b/.test(ae) ? "gzip" : null;
+    if (enc === "br" && !c.br) c.br = zlib2.brotliCompressSync(c.raw, { params: { [zlib2.constants.BROTLI_PARAM_QUALITY]: 10, [zlib2.constants.BROTLI_PARAM_SIZE_HINT]: c.raw.length } });
+    const body = enc === "br" ? c.br : enc === "gzip" ? c.gz : c.raw;
+    res.writeHead(200, { ...SEC, "content-type": type, "cache-control": cc, etag, vary: "Accept-Encoding", ...enc ? { "content-encoding": enc } : {} });
+    res.end(req.method === "HEAD" ? undefined : body);
   } catch {
     res.writeHead(404);
     res.end("not found");
