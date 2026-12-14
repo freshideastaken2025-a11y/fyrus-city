@@ -7462,14 +7462,20 @@ var GOOGLE_ID = process.env.GOOGLE_CLIENT_ID || "";
 var RESEND = process.env.RESEND_API_KEY || "";
 var MAIL_FROM = process.env.MAIL_FROM || "";
 var MAX_TOKENS = 10;
-var hashPw = (pw) => {
+// 40.20: scrypt runs on libuv's thread pool now. scryptSync blocked the whole game server for ~30-60 ms per login /
+// sign-up / reset (every player's movement and chat waited), and a burst of logins from many addresses stacked up.
+// Same parameters and stored format ("salt:hex"), so existing passwords still match.
+var scryptA = (pw, salt) => new Promise((res, rej) => crypto2.scrypt(pw, salt, 32, (e, k) => e ? rej(e) : res(k)));
+var DUMMY_SALT = crypto2.randomBytes(16).toString("hex");
+var hashPw = async (pw) => {
   const salt = crypto2.randomBytes(16).toString("hex");
-  return salt + ":" + crypto2.scryptSync(pw, salt, 32).toString("hex");
+  return salt + ":" + (await scryptA(pw, salt)).toString("hex");
 };
-var checkPw = (pw, stored) => {
-  if (!stored) return false;
+var checkPw = async (pw, stored) => {
+  // no account: still spend one scrypt, so the reply time does not tell which emails have accounts
+  if (!stored) { await scryptA(pw, DUMMY_SALT); return false; }
   const [salt, h] = stored.split(":");
-  const a = Buffer.from(h, "hex"), b = crypto2.scryptSync(pw, salt, 32);
+  const a = Buffer.from(h, "hex"), b = await scryptA(pw, salt);
   return a.length === b.length && crypto2.timingSafeEqual(a, b);
 };
 var normEmail = (e) => String(e || "").trim().toLowerCase().slice(0, 120);
@@ -7525,6 +7531,8 @@ function createAccounts(d) {
         if (pw.length < 8) return fail("Use at least 8 characters for your password.");
         if (body.age13 !== true) return fail("You must be 13 or older to use Fyrus.");
         if (byEmail(email)) return fail("An account with this email already exists. Log in instead.");
+        const pwHash = await hashPw(pw);
+        if (byEmail(email)) return fail("An account with this email already exists. Log in instead.");   // taken while hashing
         let u = body.token ? byToken(String(body.token)) : void 0;
         if (u && (u.email || u.google)) u = void 0;
         let token = "";
@@ -7536,7 +7544,7 @@ function createAccounts(d) {
         } else token = String(body.token);
         if (banText(u)) return fail(banText(u), 403);
         u.email = email;
-        u.pw = hashPw(pw);
+        u.pw = pwHash;
         u.age13 = true;
         if (name) u.name = name;
         d.save();
@@ -7545,7 +7553,7 @@ function createAccounts(d) {
       case "/api/auth/login": {
         const email = normEmail(body.email);
         const u = byEmail(email);
-        if (!u || !checkPw(String(body.password || ""), u.pw)) return fail("Wrong email or password.", 401);
+        if (!(await checkPw(String(body.password || ""), u && u.pw)) || !u) return fail("Wrong email or password.", 401);
         if (banText(u)) return fail(banText(u), 403);
         return { status: 200, json: pub2(u, issue(u)) };
       }
@@ -7606,7 +7614,7 @@ function createAccounts(d) {
           return fail("That code does not match.");
         }
         if (pw.length < 8) return fail("Use at least 8 characters for your new password.");
-        u.pw = hashPw(pw);
+        u.pw = await hashPw(pw);
         u.reset = void 0;
         u.toks = [];
         u.tok = "";
