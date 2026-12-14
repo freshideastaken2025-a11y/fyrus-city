@@ -812,7 +812,20 @@ var clientIp = (req) => {
   const xs = String(req.headers["x-forwarded-for"] || "").split(",").map((x) => x.trim()).filter(Boolean);
   return xs.length ? xs[Math.max(0, xs.length - PROXY_HOPS)] : peer;
 };
+// 40.22: one bad request must never stop the server. GET /%E0%A4%A made decodeURIComponent throw an uncaught URIError
+// and the process exited (every player dropped). The path decode answers 400 now, and any other synchronous throw in
+// the request handler is logged and answered with 500 instead of ending the process.
+var HTTPERR = { n: 0 };
 var server = http.createServer((req, res) => {
+  try {
+    httpHandler(req, res);
+  } catch (e) {
+    HTTPERR.n++;
+    console.error("http request failed", req.method, String(req.url || "").slice(0, 200), e);
+    try { if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain" }); res.end("server error"); } catch {}
+  }
+});
+function httpHandler(req, res) {
   const url = new URL(req.url || "/", "http://x");
   if (url.pathname === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
@@ -838,7 +851,14 @@ var server = http.createServer((req, res) => {
     return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   }
   if (edu.http(url.pathname, res)) return;
-  let p = path2.normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
+  let dec;
+  try {
+    dec = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400, { ...SEC, "content-type": "text/plain", "cache-control": "no-store" });
+    return res.end("bad request");
+  }
+  let p = path2.normalize(dec).replace(/^(\.\.[/\\])+/, "");
   // 30.8 security: never serve server source, build tooling, package metadata, docs or dot-files from the public dir
   // (the local demo serves app/ directly, which holds server.mjs and src/). Unknown paths still fall back to the app.
   if (/^[/\\](src|scripts|node_modules)([/\\]|$)/i.test(p) || /(^|[/\\])\./.test(p) || /(^|[/\\])(server\.mjs|build\.mjs|package\.json|pnpm-lock\.yaml|package-lock\.json|[^/\\]+\.md)$/i.test(p)) {
@@ -893,7 +913,7 @@ var server = http.createServer((req, res) => {
     res.writeHead(404);
     res.end("not found");
   }
-});
+}
 var RECON_GRACE = Number(process.env.RECON_GRACE_MS ?? 1e4), RECON = { ghosts: 0, resumed: 0, expired: 0 };
 setInterval(() => {
   const now = Date.now();
