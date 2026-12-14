@@ -9324,7 +9324,13 @@ var findByNumber = (n) => {
 }
 var alias = (u) => "Citizen #X" + String(parseInt(sha(u.id).slice(0, 6), 16) % 1e3).padStart(3, "0");
 var shown = (u) => u.stealth ? alias(u) : u.name;
-var clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+// 40.21: only strings and numbers become text. String() of a client object such as {"toString":1,"valueOf":1} throws,
+// and objects / arrays used to turn into "[object Object]" / "a,b" names and messages.
+// 40.21: JSON from a client can carry {"toString":1,"valueOf":1}: String() / + / template literals on such an object throw.
+// Those two keys are dropped while parsing (only when the text contains them, so ordinary messages pay nothing).
+var POISON_KEY = (k, v) => (k === "toString" || k === "valueOf" ? void 0 : v);
+var parseMsg = (raw) => (raw.includes('"toString"') || raw.includes('"valueOf"') ? JSON.parse(raw, POISON_KEY) : JSON.parse(raw));
+var clean = (s, n) => (typeof s === "string" ? s : typeof s === "number" && isFinite(s) ? String(s) : "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 // 24.8: lookups by a client-supplied key only see the object's own entries ("__proto__", "constructor", ... -> none)
 function own(o, k) {
   return o && (typeof k === "string" || typeof k === "number") && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : void 0;
@@ -9511,7 +9517,7 @@ async function deliver(from, to, m) {
 function onMessage(me, raw) {
   let m;
   try {
-    m = JSON.parse(raw);
+    m = parseMsg(raw);
   } catch {
     return;
   }
@@ -10080,14 +10086,16 @@ wss.on("connection", (ws, req) => {
       }
       bucket.tokens -= 1;
     }
-    if (!me) {
+    // 40.21: the hello step runs outside onMessage's try/catch; anything it throws must not take the server down
+    if (!me) try {
       let m;
       try {
-        m = JSON.parse(raw);
+        m = parseMsg(raw);
       } catch {
         return;
       }
-      if (m.t !== "hello") return;
+      // 40.21: a first frame of `null` threw here (m.t of null), outside any try: the whole server went down for everyone
+      if (!m || typeof m !== "object" || Array.isArray(m) || m.t !== "hello") return;
       clearTimeout(hello);
       let u = m.token ? accounts.byToken(String(m.token)) : void 0;
       let token = m.token;
@@ -10137,6 +10145,9 @@ wss.on("connection", (ws, req) => {
       ops.bump("visits");
       send(ws, { t: "welcome", token, me: meOf(u), biz: biz.all(), plots: db.plots, groups: Object.values(db.groups).filter((g) => g.members.includes(u.id)), online: live.size, translate: !!AI_KEY });
       broadcast({ t: "online", n: live.size });
+      return;
+    } catch (e) {
+      console.error("hello failed", e);
       return;
     }
     try {
