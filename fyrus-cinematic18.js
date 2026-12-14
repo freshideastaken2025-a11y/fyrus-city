@@ -60,7 +60,12 @@
     if (TEX[name]) return TEX[name];
     // 19.10: textures load on first use (streaming); mobile/VR load half-resolution maps (1/4 the GPU memory)
     var half = (PROFILE === 'mobile' || PROFILE === 'vr') && !off('tex512');
-    var t = TL.load('/assets/cine18/' + (half ? '512/' : '') + name + '.png?v=18');
+    // 40.3: WebP copies of the same maps (28.7 MB -> 10 MB on desktop, 7.3 -> 2.5 MB on phones; colour maps quality 86,
+    // normal/AO maps near-lossless, max error 4/255). The PNGs stay as the fallback if a browser can't decode WebP.
+    var base = '/assets/cine18/' + (half ? '512/' : '') + name, t;
+    t = TL.load(off('webp') ? base + '.png?v=18' : base + '.webp?v=40.3', undefined, undefined, function () {
+      TL.load(base + '.png?v=18', function (png) { t.image = png.image; t.needsUpdate = true; });
+    });
     // 40.2: these maps are 1-2 MB each and stream in over many seconds on a normal connection. Until a map arrives the
     // texture has no image and samples black (the ground, trees and walls went black on fyrus.io). Start each one as a
     // 1x1 neutral pixel (mid-grey for colour maps, which the shaders use as "x2" multipliers; flat normal + full AO for
