@@ -834,7 +834,16 @@ var server = http.createServer((req, res) => {
     return res.end("not found");
   }
   let file = path2.join(PUBLIC, p);
-  if (!file.startsWith(PUBLIC) || !fs2.existsSync(file) || fs2.statSync(file).isDirectory()) file = path2.join(PUBLIC, "index.html");
+  if (!file.startsWith(PUBLIC) || !fs2.existsSync(file) || fs2.statSync(file).isDirectory()) {
+    // 40.9: a missing script / image / model is a 404, not the app page with 200 (that hid broken <script> tags and
+    // fed HTML to loaders); page-like paths (no extension, or .html) still open the app
+    const want = path2.extname(p).toLowerCase();
+    if (want && want !== ".html" && TYPES3[want]) {
+      res.writeHead(404, { ...SEC, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+      return res.end("not found");
+    }
+    file = path2.join(PUBLIC, "index.html");
+  }
   try {
     const st = fs2.statSync(file);
     const ext = path2.extname(file);
