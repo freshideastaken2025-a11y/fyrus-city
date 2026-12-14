@@ -24,6 +24,27 @@ function yA() {
     })
   );
 }
+// 40.6: phones had no way to climb, descend or brake (Space / C are keyboard keys): hold-buttons press the same keys
+var touchUI40 = () => typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches;
+function holdKey40(k, label, aria) {
+  let on = () => _t()?.keys?.add(k),
+    off = () => _t()?.keys?.delete(k);
+  return (0, D.jsx)(
+    "button",
+    {
+      className: "btn btn-ghost btn-sm",
+      style: { minWidth: 56, minHeight: 48, touchAction: "none", userSelect: "none" },
+      "aria-label": aria,
+      onPointerDown: (o) => (o.preventDefault(), on()),
+      onPointerUp: off,
+      onPointerLeave: off,
+      onPointerCancel: off,
+      onContextMenu: (o) => o.preventDefault(),
+      children: label,
+    },
+    k,
+  );
+}
 function kA() {
   let t = Y(),
     [e, a] = (0, nr.useState)(!1);
@@ -31,16 +52,24 @@ function kA() {
     ? (0, D.jsxs)("div", {
         className: "flex items-center gap-2",
         children: [
-          (0, D.jsxs)("span", {
-            className: "hud-box px-3 py-2 text-xs text-white/80",
-            children: [
-              (0, D.jsx)(d0, { className: "inline -mt-0.5" }),
-              " W/S drive \xB7 A/D steer",
-              t.vehicle === "car" ? " \xB7 Space up \xB7 C down" : " \xB7 Space brake",
-              " \xB7 Shift boost",
-            ],
-          }),
-          (0, D.jsx)("button", { className: "btn btn-primary btn-sm", onClick: _h, children: "Park (E)" }),
+          // phones: no hint box (the thumb-stick is on screen and the rental toast explains it) so Up / Down / Park fit
+          // beside the speed meter on a 375 px screen
+          touchUI40()
+            ? null
+            : (0, D.jsxs)("span", {
+                className: "hud-box px-3 py-2 text-xs text-white/80",
+                children: [
+                  (0, D.jsx)(d0, { className: "inline -mt-0.5" }),
+                  " W/S drive \xB7 A/D steer",
+                  t.vehicle === "car" ? " \xB7 Space up \xB7 C down" : " \xB7 Space brake",
+                  " \xB7 Shift boost",
+                ],
+              }),
+          touchUI40() &&
+            (t.vehicle === "car"
+              ? [holdKey40(" ", "▲ Up", "Fly up (hold)"), holdKey40("c", "▼ Down", "Fly down (hold)")]
+              : holdKey40(" ", "Brake", "Brake (hold)")),
+          (0, D.jsx)("button", { className: "btn btn-primary btn-sm", onClick: _h, children: touchUI40() ? "Park" : "Park (E)" }),
         ],
       })
     : t.vehicle === "rocket"
@@ -601,7 +630,10 @@ function u5() {
               }),
             (t.vehicle === "drive" || t.vehicle === "car") &&
               (0, D.jsxs)("div", {
-                className: "fixed z-20 right-3 bottom-16 hud-box px-4 py-2 text-white pointer-events-none",
+                // phones: the Up / Down / Park row fills the bottom, so the speed meter sits under the top bar
+                className: touchUI40()
+                  ? "fixed z-20 right-3 top-16 hud-box px-3 py-1.5 text-white pointer-events-none"
+                  : "fixed z-20 right-3 bottom-16 hud-box px-4 py-2 text-white pointer-events-none",
                 style: h,
                 children: [
                   (0, D.jsx)("span", { className: "hud-font text-4xl tabular", children: t.speedKmh }),

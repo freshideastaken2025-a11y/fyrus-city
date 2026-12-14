@@ -317,7 +317,9 @@ function J2(t) {
     C({ vehicle: t, hud: { ...V.hud, open: !1 } }),
     t === "car"
       ? (F(
-          "Flying car rented (free during launch). WASD to fly, Space up, C down, E to land and return it.",
+          typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches
+            ? "Flying car rented (free during launch). Thumb-stick to fly, hold ▲ Up / ▼ Down to climb or descend, Park to land and return it."
+            : "Flying car rented (free during launch). WASD to fly, Space up, C down, E to land and return it.",
           "info",
         ),
         xo("fly"),
