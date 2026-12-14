@@ -17,16 +17,19 @@
   if (OFF) return;
   var card = null;
   function el(tag, txt, css) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; return e; }
+  // 29.6: on a computer a lost context is a GPU reset (sleep, driver update, another app), not a memory limit: reload
+  // with the same quality there instead of pinning the Lite profile for good.
+  function reloadSame() { location.reload(); }
   function reloadLite() { var q = new URLSearchParams(location.search); q.set('quality', 'lite'); q.delete('memtest'); try { localStorage.setItem('fyrus.quality16', 'lite'); localStorage.setItem('fyrus.quality16.manual', '1'); } catch (e) {} location.search = q.toString(); }
   function show(kind, text) {
     if (card) card.remove();
     card = el('div', null, 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483200;width:min(340px,calc(100vw - 32px));padding:16px;border-radius:16px;background:rgba(10,14,24,.96);color:#fff;font:13px/1.45 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center');
     card.setAttribute('role', 'alertdialog'); card.setAttribute('data-mem-card', kind);
-    card.appendChild(el('div', kind === 'lost' ? 'Graphics memory ran out' : 'This phone is short on memory', 'font-weight:800;font-size:15px;margin-bottom:6px;color:#ffc27a'));
+    card.appendChild(el('div', kind === 'reset' ? 'Graphics were reset' : kind === 'lost' ? 'Graphics memory ran out' : 'This phone is short on memory', 'font-weight:800;font-size:15px;margin-bottom:6px;color:#ffc27a'));
     card.appendChild(el('div', text, 'opacity:.85'));
     var row = el('div', null, 'display:flex;gap:8px;margin-top:12px');
-    var a = el('button', 'Reload in Lite', 'flex:1;background:#45a86a;border:0;color:#fff;border-radius:10px;padding:10px;min-height:44px;font-weight:700;cursor:pointer'); a.setAttribute('data-mem-lite', ''); a.onclick = reloadLite; row.appendChild(a);
-    if (kind !== 'lost') { var b = el('button', 'Not now', 'flex:1;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:10px;min-height:44px;cursor:pointer'); b.setAttribute('data-mem-later', ''); b.onclick = function () { card.remove(); card = null; }; row.appendChild(b); }
+    var a = el('button', kind === 'reset' ? 'Reload' : 'Reload in Lite', 'flex:1;background:#45a86a;border:0;color:#fff;border-radius:10px;padding:10px;min-height:44px;font-weight:700;cursor:pointer'); a.setAttribute('data-mem-lite', ''); a.onclick = kind === 'reset' ? reloadSame : reloadLite; row.appendChild(a);
+    if (kind === 'budget') { var b = el('button', 'Not now', 'flex:1;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:10px;min-height:44px;cursor:pointer'); b.setAttribute('data-mem-later', ''); b.onclick = function () { card.remove(); card = null; }; row.appendChild(b); }
     card.appendChild(row); document.body.appendChild(card);
   }
   function hook(W) {
@@ -36,9 +39,10 @@
       e.preventDefault(); S.lost++;
       // stop the game's render calls from throwing on a dead context until the page reloads
       try { if (!W.renderer.__mem29) { var R = W.renderer.render; W.renderer.__mem29 = R; W.renderer.render = function () { if (S.lost > S.restored) return; return R.apply(this, arguments); }; } } catch (x) {}
-      show('lost', 'Your phone took back the graphics memory. Your city progress is saved on the server. Reload in the lighter Lite profile to keep playing.');
+      if (phone || TEST) show('lost', 'Your phone took back the graphics memory. Your city progress is saved on the server. Reload in the lighter Lite profile to keep playing.');
+      else show('reset', 'Your computer reset its graphics (after sleep or a driver change). Your city progress is saved on the server. Reload to keep playing.');
     }, false);
-    cv.addEventListener('webglcontextrestored', function () { S.restored++; setTimeout(reloadLite, 300); }, false);
+    cv.addEventListener('webglcontextrestored', function () { S.restored++; setTimeout(phone || TEST ? reloadLite : reloadSame, 300); }, false);
   }
   function texMB(W) {
     var seen = new Set(), bytes = 0;
