@@ -96,6 +96,7 @@ body { background: var(--night); color: var(--ink); font-family: var(--f-body); 
 .btn:focus-visible, .field:focus-visible, button:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; }
 
 .field { width: 100%; background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 12px; padding: .65rem .85rem; color: var(--ink); font-size: .9rem; font-family: var(--f-body); transition: border-color .2s, box-shadow .2s; }
+.field.pl-9 { padding-left: 2.25rem; } /* 40.4: .field padding came after Tailwind and hid pl-9, so the icon sat on the text */
 .field::placeholder { color: rgba(200, 205, 212, .45); }
 .field:focus { outline: none; border-color: var(--blue-hi); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 textarea.field { resize: vertical; min-height: 80px; }
@@ -5345,7 +5346,12 @@ function Np(t) {
 function Rp() {
   (C({ intro: !1 }),
     V.settings.goalAsked ? setTimeout(_2, 600) : C({ goalOpen: !0 }),
-    F("WASD to walk \xB7 Shift to run \xB7 E to interact \xB7 Tab for the menu", "info"));
+    F(
+      (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches)
+        ? "Thumb-stick to walk (push to the edge to run) \xB7 drag to look \xB7 pinch to zoom \xB7 tap the prompts to interact"
+        : "WASD to walk \xB7 Shift to run \xB7 E to interact \xB7 Tab for the menu",
+      "info",
+    ));
 }
 function Sv(t) {
   (t && Xc("goal:" + t),
@@ -51773,7 +51779,7 @@ react/cjs/react-jsx-runtime.production.js:
 <script src="/fyrus-mall3d.js?v=1.0.4" defer></script>
 <script src="/fyrus-perf.js?v=1.1.0-p16" defer></script>
 <script src="/fyrus-atmos.js?v=30.11" defer></script>
-<script src="/fyrus-hud.js?v=1.0.1" defer></script>
+<script src="/fyrus-hud.js?v=1.0.2" defer></script>
 <script src="/fyrus-vectorbay.js?v=1.0.3" defer></script>
 <!-- PHASE 20: camera collision for the city world (kill switch ?p20off=camcol) -->
 <!-- 32.1 procedural human characters (code-generated meshes); kill switch ?h32off=1 -->

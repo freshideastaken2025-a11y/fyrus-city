@@ -685,7 +685,12 @@ function Np(t) {
 function Rp() {
   (C({ intro: !1 }),
     V.settings.goalAsked ? setTimeout(_2, 600) : C({ goalOpen: !0 }),
-    F("WASD to walk \xB7 Shift to run \xB7 E to interact \xB7 Tab for the menu", "info"));
+    F(
+      (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches)
+        ? "Thumb-stick to walk (push to the edge to run) \xB7 drag to look \xB7 pinch to zoom \xB7 tap the prompts to interact"
+        : "WASD to walk \xB7 Shift to run \xB7 E to interact \xB7 Tab for the menu",
+      "info",
+    ));
 }
 function Sv(t) {
   (t && Xc("goal:" + t),

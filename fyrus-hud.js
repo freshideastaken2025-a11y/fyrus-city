@@ -107,4 +107,14 @@
   }
   setInterval(tick, 400);
   tick();
+
+  // 1.0.2: the city fly-over is a film - the floating game buttons (Activities, the thumb-stick, the More dock) used to
+  // sit on top of it. Hide them while it plays.
+  var hideCss = document.createElement('style');
+  hideCss.textContent = 'html.fy-intro [data-acts-button],html.fy-intro [data-acts-panel],html.fy-intro [data-touch-stick],html.fy-intro .fxp-dock,html.fy-intro .fyc-launch{visibility:hidden!important}';
+  document.head.appendChild(hideCss);
+  setInterval(function () {
+    var on = false; try { var f = window.__fyrus; on = !!(f && f.getState && f.getState().intro); } catch (e) {}
+    document.documentElement.classList.toggle('fy-intro', on);
+  }, 300);
 })();
