@@ -63,8 +63,12 @@
     // 40.3: WebP copies of the same maps (28.7 MB -> 10 MB on desktop, 7.3 -> 2.5 MB on phones; colour maps quality 86,
     // normal/AO maps near-lossless, max error 4/255). The PNGs stay as the fallback if a browser can't decode WebP.
     var base = '/assets/cine18/' + (half ? '512/' : '') + name, t;
-    t = TL.load(off('webp') ? base + '.png?v=18' : base + '.webp?v=40.3', undefined, undefined, function () {
-      TL.load(base + '.png?v=18', function (png) { t.image = png.image; t.needsUpdate = true; });
+    // 40.19: three r149 allocates a texture's GPU storage (texStorage2D) at the size of its FIRST upload, so once the
+    // 1x1 placeholder below had been drawn, the real 1024 px map went in through texSubImage2D, overflowed
+    // (GL_INVALID_VALUE) and the ground kept the flat grey pixel. dispose() frees that storage; the next frame
+    // re-creates it at the real size.
+    t = TL.load(off('webp') ? base + '.png?v=18' : base + '.webp?v=40.3', function () { t.dispose(); }, undefined, function () {
+      TL.load(base + '.png?v=18', function (png) { t.image = png.image; t.needsUpdate = true; t.dispose(); });
     });
     // 40.2: these maps are 1-2 MB each and stream in over many seconds on a normal connection. Until a map arrives the
     // texture has no image and samples black (the ground, trees and walls went black on fyrus.io). Start each one as a
