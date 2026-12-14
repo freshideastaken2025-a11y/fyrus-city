@@ -51359,6 +51359,8 @@ function u5() {
                   ? C({ showcase: !1 })
                   : f.shopView
                     ? C({ shopView: null })
+                    : f.phoneOpen // 40.14: the phone was the one panel Escape did not close
+                      ? C({ phoneOpen: !1 })
                     : f.hud.open
                       ? ca()
                       : f.scene.mode !== "plaza"
