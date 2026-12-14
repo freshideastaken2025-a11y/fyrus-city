@@ -4,7 +4,7 @@ function QM(t, e) {
 function Op(t) {
   Vp(t, (e) => ({ ...e, shares: e.shares + 1 }));
   try {
-    navigator.clipboard.writeText(`https://fyrus.ai/i/${t}`).catch(() => {});
+    navigator.clipboard.writeText(`https://fyrus.io/i/${t}`).catch(() => {});
   } catch {}
   (F("Link copied and reposted to your feed."), Ce(5));
 }

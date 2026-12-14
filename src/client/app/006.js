@@ -1511,7 +1511,7 @@ function KM(t) {
     F("Job complete. Payment released."));
 }
 function X2(t, e) {
-  return `https://fyrus.ai/${t === "agent" ? "a" : "g"}/${e}?ref=${Bh()?.handle}`;
+  return `https://fyrus.io/${t === "agent" ? "a" : "g"}/${e}?ref=${encodeURIComponent(Bh()?.handle || "")}`;   // 40.10: fyrus.ai does not resolve
 }
 function Oh(t, e) {
   let a = V.session.userId;
