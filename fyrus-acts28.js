@@ -67,7 +67,10 @@
     btn.setAttribute('data-acts-button', ''); btn.setAttribute('aria-label', 'Citizen activities'); btn.onclick = function () { toggle(); };
     document.body.appendChild(btn);
     // narrow windows (not only touch phones): the "More" dock also sits at bottom:150px on the right, so lift this button above it
-    var st = document.createElement('style'); st.textContent = '@media (max-width:640px){[data-acts-button]{bottom:200px!important}[data-acts-panel]{bottom:250px!important}}'; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = '@media (max-width:640px){[data-acts-button]{bottom:200px!important}[data-acts-panel]{bottom:250px!important}}' +
+      // 40.17: short landscape screens (phones held sideways): the extras dock is centred vertically on the right and
+      // reached down onto this button; move the button left of that dock
+      '@media (min-width:641px) and (max-height:480px){[data-acts-button]{right:64px!important}}'; document.head.appendChild(st);
   }
   var iv = setInterval(function () { if (window.__fyrusW) { mount(); hook(); } }, 1000);
   S.stop = function () { clearInterval(iv); };
