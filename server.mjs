@@ -9256,7 +9256,13 @@ function flush() {
 }
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   flush();
-  process.exit(0);
+  // 40.16: a deploy stops the container with SIGTERM. Close every socket with 1012 (service restart) so players see
+  // "updating" rather than "connection lost", then give the close frames a moment to leave.
+  let n = 0;
+  try {
+    if (typeof wss !== "undefined" && wss) for (const c of wss.clients) try { c.close(1012, "restart"); n++; } catch {}
+  } catch {}
+  n ? setTimeout(() => process.exit(0), 200) : process.exit(0);
 });
 // 40.5: a bug that throws outside a try used to kill the process with up to one save-delay of changes unsaved
 // (balances, chats, plots). Save first, then exit so the container restarts clean. A rejected promise nobody

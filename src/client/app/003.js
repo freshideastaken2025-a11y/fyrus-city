@@ -773,12 +773,13 @@ var bh = "fyrus.net.token",
           }
           this.handle(n);
         }),
-        (r.onclose = () => {
+        (r.onclose = (ev) => {
           if (
             ((this.ws = null),
             (this.status = "off"),
             this.peers.clear(),
-            C({ net: { ...ot().net, status: "off" } }),
+            // 40.16: 1012 = the server is restarting for an update
+            C({ net: { ...ot().net, status: "off", restart: ev?.code === 1012 || !!ot().net.restart } }),   // kept through failed retries; cleared once online
             this.bannedText || this.manual)
           ) {
             ((this.manual = !1), this.bannedText || this.connect());

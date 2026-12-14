@@ -54,11 +54,13 @@ function NetPill40() {
     [late, setLate] = (0, nr.useState)(!1),
     was = (0, nr.useRef)(!1);
   st === "online" && (was.current = !0);
+  // timer keyed on online / not online: retries flip off <-> connecting every second or two, which must not restart it
+  let up = st === "online";
   (0, nr.useEffect)(() => {
-    if (st === "online") return void setLate(!1);
+    if (up) return void setLate(!1);
     let k = setTimeout(() => setLate(!0), 4e3);
     return () => clearTimeout(k);
-  }, [st]);
+  }, [up]);
   (0, nr.useEffect)(() => {
     let kick = () => {
       if (document.visibilityState !== "hidden" && ot().net.status === "off" && !ot().net.banned) ((O.tries = 0), O.connect());
@@ -76,7 +78,7 @@ function NetPill40() {
     "aria-live": "polite",
     children: [
       (0, D.jsx)("span", { className: "w-2 h-2 rounded-full", style: { background: "#ffb347" } }),
-      st === "connecting" ? "Reconnecting\u2026" : "Connection lost \u00b7 retrying",
+      t.net.restart ? "Fyrus is updating \u00b7 back in a moment" : st === "connecting" ? "Reconnecting\u2026" : "Connection lost \u00b7 retrying",
       (0, D.jsx)("button", {
         className: "btn btn-ghost btn-sm",
         onClick: () => {
