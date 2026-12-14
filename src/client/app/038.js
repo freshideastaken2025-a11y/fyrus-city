@@ -460,6 +460,8 @@ function u5() {
                       (0, D.jsx)("span", { className: "hidden sm:inline", children: "Admin" }),
                     ],
                   }),
+                // 40.18: text labels and the orbs / level / live / online pills start at lg (1024 px): between 640 and 1023 px
+                // the bar was ~775 px wide, ran off the left edge and covered the minimap
                 (0, D.jsxs)("button", {
                   id: "search-btn",
                   className:
@@ -469,7 +471,7 @@ function u5() {
                   title: "Search places (/ or Ctrl+K)",
                   children: [
                     "\u{1F50D} ",
-                    (0, D.jsx)("span", { className: "hidden md:inline", children: "Where to?" }),
+                    (0, D.jsx)("span", { className: "hidden lg:block", children: "Where to?" }),
                   ],
                 }),
                 (0, D.jsxs)("button", {
@@ -485,7 +487,7 @@ function u5() {
                       style: { background: "#e5484d" },
                     }),
                     " ",
-                    (0, D.jsx)("span", { className: "hidden sm:inline", children: "Now" }),
+                    (0, D.jsx)("span", { className: "hidden lg:block", children: "Now" }),
                   ],
                 }),
                 (0, D.jsxs)("button", {
@@ -498,7 +500,7 @@ function u5() {
                   children: [
                     (0, D.jsx)(yg, {}),
                     " ",
-                    (0, D.jsx)("span", { className: "hidden sm:inline", children: "Flex" }),
+                    (0, D.jsx)("span", { className: "hidden lg:block", children: "Flex" }),
                   ],
                 }),
                 (0, D.jsxs)("button", {
@@ -509,13 +511,13 @@ function u5() {
                 }),
                 (0, D.jsxs)("button", {
                   className:
-                    "hud-box h-10 px-3 hidden sm:flex items-center gap-2 text-sm font-bold text-white tabular",
+                    "hud-box h-10 px-3 hidden lg:flex items-center gap-2 text-sm font-bold text-white tabular",
                   onClick: () => It("shop"),
                   "aria-label": "Orbs",
                   children: [(0, D.jsx)("span", { className: "orb-icon" }), " ", co(t.game.orbs)],
                 }),
                 (0, D.jsxs)("button", {
-                  className: "hud-box h-10 px-2.5 hidden md:flex items-center gap-2",
+                  className: "hud-box h-10 px-2.5 hidden lg:flex items-center gap-2",
                   onClick: () => It("explore"),
                   "aria-label": `Level ${l}`,
                   children: [
@@ -538,7 +540,7 @@ function u5() {
                 t.lives.length > 0 &&
                   (0, D.jsxs)("button", {
                     className:
-                      "hud-box h-10 px-3 hidden md:flex items-center gap-2 text-xs font-bold text-white",
+                      "hud-box h-10 px-3 hidden lg:flex items-center gap-2 text-xs font-bold text-white",
                     onClick: () => It("live"),
                     children: [(0, D.jsx)("span", { className: "live-dot" }), " LIVE"],
                   }),
@@ -551,7 +553,7 @@ function u5() {
                 t.net.status === "online" &&
                   (0, D.jsxs)("span", {
                     className:
-                      "hud-box h-10 px-3 hidden sm:flex items-center gap-1.5 text-xs font-bold text-white",
+                      "hud-box h-10 px-3 hidden lg:flex items-center gap-1.5 text-xs font-bold text-white",
                     title: "Citizens online now",
                     children: [
                       (0, D.jsx)("span", { className: "w-2 h-2 rounded-full bg-[#45e0ae]" }),
