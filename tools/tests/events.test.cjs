@@ -1,7 +1,7 @@
 // 28.10 social events: one "starting soon" note per event (host + ticket holders), saved flag (restart-safe), not for
 // people without a ticket; the existing "starting now" + news still work; AI lists real bookings; kill switch.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/media.mjs', 'shared/data/characters.mjs', 'ai27.mjs', 'halls.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 let cb = null;
 const { createHalls, aiRoute, AI_CHARS } = new Function('setInterval', 'HOST_SHARE', 'own', code + '\nreturn { createHalls, aiRoute, AI_CHARS };')((f) => { cb = f; return 0; }, 0.9, (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined));

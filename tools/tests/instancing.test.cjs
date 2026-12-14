@@ -1,5 +1,5 @@
 // Unit test: Phase 17 actor instancing + chunk time-slicing in fyrus-engine17.js (three r149 in Node, no WebGL).
-const fs = require('fs'); const path = require('path'); const APP = path.join(__dirname, '..', '..', 'app');
+const fs = require('fs'); const path = require('path'); const APP = path.join(__dirname, '..', '..');
 const T = (() => { const m = { exports: {} }; new Function('exports', 'module', fs.readFileSync(path.join(APP, 'vendor', 'three', 'three-0.149.0.min.js'), 'utf8'))(m.exports, m); return m.exports; })();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const cbs = []; let now = 0;

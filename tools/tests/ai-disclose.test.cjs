@@ -1,7 +1,7 @@
 // 30.6 AI safety: AI-identity, real-money, prompt-extraction and money-move requests get fixed answers (never the LLM);
 // ordinary game questions are not caught.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/characters.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const { aiDisclose } = new Function(code + '\nreturn { aiDisclose };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

@@ -1,7 +1,7 @@
 // Unit test: Phase 16 static batching in fyrus-perf.js (look-based grouping, Box/Cylinder groups, material watch).
 // Runs the real layer file against the city's three.js r149 in Node with a fake engine object (no WebGL).
 const fs = require('fs'), path = require('path');
-const APP = path.join(__dirname, '..', '..', 'app');
+const APP = path.join(__dirname, '..', '..');
 const T = (() => { const m = { exports: {} }; new Function('exports', 'module', fs.readFileSync(path.join(APP, 'vendor', 'three', 'three-0.149.0.min.js'), 'utf8'))(m.exports, m); return m.exports; })();
 let now = 0; const rafs = []; let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

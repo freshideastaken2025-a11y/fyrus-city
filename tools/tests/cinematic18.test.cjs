@@ -1,6 +1,6 @@
 // Phase 18: static checks of the cinematic layer (no browser): load order, kill switch, local-only assets, tiers.
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const app = path.join(__dirname, '..', '..', 'app');
+const app = path.join(__dirname, '..', '..');
 const src = fs.readFileSync(path.join(app, 'fyrus-cinematic18.js'), 'utf8');
 const idx = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
 const i17 = idx.indexOf('/fyrus-engine17.js'), i18 = idx.indexOf('/fyrus-cinematic18.js');

@@ -1,6 +1,6 @@
 // 26.5 purchase / refund workflow unit test (real services + bank + jobs code, fake host)
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 process.env.REFUND_MS = '1500'; process.env.RESTOCK_MS = '600000';
 const code = ['shared/data/services.mjs', 'bank.mjs', 'jobs.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8').replace(/^import .*$/gm, '')).join('\n');
 const { createBank, createJobs, svcById, doorOf } = new Function(code + '\nreturn { createBank, createJobs, svcById, doorOf };')();

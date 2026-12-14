@@ -1,7 +1,7 @@
 // 28.6 political simulation: election calendar events fire once per cycle (persisted, restart-safe), never touch votes;
 // AI answers candidates / parties / manifestos / calendar from politics.state(); kill switch P28_OFF=polsim.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/politics.mjs', 'shared/data/services.mjs', 'shared/data/characters.mjs', 'ai27.mjs', 'politics.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const mk = new Function('setInterval', 'setTimeout', code + '\nreturn { createPolitics, aiRoute, AI_CHARS };');
 const { createPolitics, aiRoute, AI_CHARS } = mk(() => 0, (f) => 0);

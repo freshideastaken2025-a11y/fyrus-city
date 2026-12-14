@@ -391,6 +391,8 @@
     }
     function showEnd() {
       lower.classList.remove('on');
+      // Skip jumps straight here, past the frame that fades the title: hide it now so it never shows through the end card
+      center.style.transition = 'opacity .5s'; center.style.opacity = '0';
       endCard.innerHTML = '';
       var enter = el('button', 'fxi-btn gold', ['Enter Fyrus']), book = el('button', 'fxi-btn ghost', ['Read the Book']);
       enter.onclick = function () { finish('enter'); };

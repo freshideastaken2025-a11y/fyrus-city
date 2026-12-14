@@ -1,6 +1,6 @@
 // 28.9 leisure: AI "what can I do for fun" answer lists real places and real Joyland fees; kill switch; no regressions.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server'), A = path.join(__dirname, '..', '..', 'app');
+const S = path.join(__dirname, '..', '..', 'src', 'server'), A = path.join(__dirname, '..', '..');
 const code = ['shared/data/characters.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const { aiRoute, AI_CHARS } = new Function(code + '\nreturn { aiRoute, AI_CHARS };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

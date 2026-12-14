@@ -66,6 +66,8 @@
     btn = el('button', 'Activities', 'position:fixed;right:16px;bottom:150px;z-index:59;background:rgba(10,14,22,.82);color:#7fd1ff;border:1px solid rgba(127,209,255,.4);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px;font:700 12px system-ui,sans-serif');
     btn.setAttribute('data-acts-button', ''); btn.setAttribute('aria-label', 'Citizen activities'); btn.onclick = function () { toggle(); };
     document.body.appendChild(btn);
+    // narrow windows (not only touch phones): the "More" dock also sits at bottom:150px on the right, so lift this button above it
+    var st = document.createElement('style'); st.textContent = '@media (max-width:640px){[data-acts-button]{bottom:200px!important}[data-acts-panel]{bottom:250px!important}}'; document.head.appendChild(st);
   }
   var iv = setInterval(function () { if (window.__fyrusW) { mount(); hook(); } }, 1000);
   S.stop = function () { clearInterval(iv); };

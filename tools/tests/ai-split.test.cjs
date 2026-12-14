@@ -1,6 +1,6 @@
 // 27.3 deterministic vs LLM split: rules answer facts, the LLM only gets open conversation, fallback otherwise
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/characters.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const { AI_CHARS, AI_PLACES, aiRoute, aiDecide, aiFallback } = new Function(code + '\nreturn { AI_CHARS, AI_PLACES, aiRoute, aiDecide, aiFallback };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

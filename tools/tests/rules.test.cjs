@@ -1,7 +1,7 @@
 // 28.12 city rules: the rules screen and the chat/report enforcement use the same constants; numbers match the 24.10
 // behaviour; AI answer; kill switch keeps enforcement unchanged.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/services.mjs', 'shared/data/characters.mjs', 'rules28.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const { RULES28, CITY_RULES, rules28Payload, aiRoute, AI_CHARS, createRules } = new Function(code + '\nreturn { RULES28, CITY_RULES, rules28Payload, aiRoute, AI_CHARS, createRules };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

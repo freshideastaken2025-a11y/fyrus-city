@@ -1,6 +1,6 @@
 // 26.6 job rewards unit test (real services + bank + jobs code, fake host)
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 process.env.JOB_MIN_TASK_MS = '0'; process.env.JOB_COOLDOWN_MS = '0'; process.env.JOB_DAILY = '4'; process.env.MINT_CAP_FALLBACK = '1000000';
 const code = ['shared/data/services.mjs', 'bank.mjs', 'jobs.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8').replace(/^import .*$/gm, '')).join('\n');
 const { createBank, createJobs, svcById, doorOf } = new Function(code + '\nreturn { createBank, createJobs, svcById, doorOf };')();

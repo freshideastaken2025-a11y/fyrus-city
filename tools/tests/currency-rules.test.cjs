@@ -2,7 +2,7 @@
 // treasury-first payouts, owed wages paid when the treasury refills, and the money-supply invariant.
 const fs = require('fs'), path = require('path');
 process.env.MINT_CAP_BETA = '5000'; process.env.MINT_CAP_FALLBACK = '1000';
-const src = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'server', 'bank.mjs'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'server', 'bank.mjs'), 'utf8');
 const createBank = new Function(src + '\nreturn createBank;')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const db = {}, sent = [];
