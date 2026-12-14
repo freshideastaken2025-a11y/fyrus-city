@@ -11,5 +11,7 @@ assert(!/https?:\/\//.test(src.replace(/\/\/.*$/gm, '')), 'no external URLs in c
 const tex = [...src.matchAll(/tex\('([a-z0-9_]+)'\)/g)].map((m) => m[1]);
 const dyn = ['concrete', 'plaster', 'brick', 'pavers', 'asphalt', 'roof', 'metal', 'wood', 'grass'].flatMap((n) => [n + '_d', n + '_n']);
 [...new Set(tex.concat(dyn, ['leaves_d']))].forEach((n) => assert(fs.existsSync(path.join(app, 'assets', 'cine18', n + '.png')), 'missing texture ' + n));
+// 40.3: the client loads WebP first (PNG is the fallback): every map needs both, full size and the 512 phone set
+[...new Set(tex.concat(dyn, ['leaves_d']))].forEach((n) => ['', '512/'].forEach((d) => assert(fs.existsSync(path.join(app, 'assets', 'cine18', d + n + '.webp')), 'missing WebP ' + d + n)));
 ['cinematic', 'balanced', 'mobile', 'vr'].forEach((p) => assert(new RegExp(p + ':\\s*\\{').test(src), 'tier ' + p));
 console.log('cinematic18 static checks ok (' + new Set(tex).size + ' textures referenced)');
