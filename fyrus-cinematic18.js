@@ -61,6 +61,17 @@
     // 19.10: textures load on first use (streaming); mobile/VR load half-resolution maps (1/4 the GPU memory)
     var half = (PROFILE === 'mobile' || PROFILE === 'vr') && !off('tex512');
     var t = TL.load('/assets/cine18/' + (half ? '512/' : '') + name + '.png?v=18');
+    // 40.2: these maps are 1-2 MB each and stream in over many seconds on a normal connection. Until a map arrives the
+    // texture has no image and samples black (the ground, trees and walls went black on fyrus.io). Start each one as a
+    // 1x1 neutral pixel (mid-grey for colour maps, which the shaders use as "x2" multipliers; flat normal + full AO for
+    // *_n maps); the loader swaps in the real image when it lands.
+    if (!t.image) {
+      try {
+        var px = document.createElement('canvas'); px.width = px.height = 1; var cx = px.getContext('2d');
+        cx.fillStyle = /_n$/.test(name) ? 'rgb(128,128,255)' : 'rgb(128,128,128)'; cx.fillRect(0, 0, 1, 1);
+        t.image = px; t.needsUpdate = true;
+      } catch (e) {}
+    }
     t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = TIER.aniso; t.encoding = T.LinearEncoding;
     t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter;
     TEX[name] = t; return t;
