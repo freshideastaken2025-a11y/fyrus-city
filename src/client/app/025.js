@@ -961,12 +961,15 @@ function ly() {
                         (0, ve.jsx)("input", {
                           id: `aff-${c.id}`,
                           readOnly: !0,
+                          "aria-label": "Your affiliate link",
                           className: "field py-1.5 font-mono text-xs",
                           value: h,
                           onFocus: (u) => u.target.select(),
                         }),
                         (0, ve.jsx)("button", {
                           className: "btn btn-ghost btn-sm",
+                          "aria-label": a === c.id ? "Copied" : "Copy link",
+                          title: "Copy link",
                           onClick: async () => {
                             let u = await Lg(h);
                             (r(u ? c.id : ""),

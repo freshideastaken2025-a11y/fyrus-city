@@ -117,6 +117,8 @@ function Eu() {
                       }),
                       (0, pa.jsx)("button", {
                         className: "btn btn-ghost btn-sm",
+                        "aria-label": "Show route",
+                        title: "Show route",
                         onClick: () => ts(bo(s.id)),
                         children: (0, pa.jsx)(dr, {}),
                       }),
@@ -276,6 +278,7 @@ function Ly() {
                                   (0, Yt.jsx)("label", { className: "label", children: "Sign colour" }),
                                   (0, Yt.jsx)("input", {
                                     type: "color",
+                                    "aria-label": "Sign colour",
                                     className: "w-full h-9 rounded",
                                     value: r.primary,
                                     onChange: (s) => nd(r.id, { primary: s.target.value }),
@@ -287,6 +290,7 @@ function Ly() {
                                   (0, Yt.jsx)("label", { className: "label", children: "Text colour" }),
                                   (0, Yt.jsx)("input", {
                                     type: "color",
+                                    "aria-label": "Text colour",
                                     className: "w-full h-9 rounded",
                                     value: r.secondary,
                                     onChange: (s) => nd(r.id, { secondary: s.target.value }),
@@ -679,6 +683,7 @@ function Cy() {
                   (0, qt.jsx)("label", { className: "label", children: "Sign" }),
                   (0, qt.jsx)("input", {
                     type: "color",
+                    "aria-label": "Sign colour",
                     className: "w-full h-9 rounded",
                     value: d,
                     onChange: (N) => h(N.target.value),
@@ -690,6 +695,7 @@ function Cy() {
                   (0, qt.jsx)("label", { className: "label", children: "Text" }),
                   (0, qt.jsx)("input", {
                     type: "color",
+                    "aria-label": "Text colour",
                     className: "w-full h-9 rounded",
                     value: u,
                     onChange: (N) => p(N.target.value),
@@ -701,6 +707,7 @@ function Cy() {
                   (0, qt.jsx)("label", { className: "label", children: "Building" }),
                   (0, qt.jsx)("input", {
                     type: "color",
+                    "aria-label": "Building colour",
                     className: "w-full h-9 rounded",
                     value: v,
                     onChange: (N) => g(N.target.value),
