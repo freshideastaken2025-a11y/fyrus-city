@@ -67,7 +67,7 @@ function createAccounts(d) {
     switch (path3) {
       case "/api/auth/register": {
         const email = normEmail(body.email);
-        const pw = String(body.password || "");
+        const pw = (typeof body.password === "string" ? body.password : "");
         const name = d.clean(body.name, 24);
         if (!okEmail(email)) return fail("Enter a valid email, like you@example.com");
         if (pw.length < 8) return fail("Use at least 8 characters for your password.");
@@ -95,7 +95,7 @@ function createAccounts(d) {
       case "/api/auth/login": {
         const email = normEmail(body.email);
         const u = byEmail(email);
-        if (!(await checkPw(String(body.password || ""), u && u.pw)) || !u) return fail("Wrong email or password.", 401);
+        if (!(await checkPw((typeof body.password === "string" ? body.password : ""), u && u.pw)) || !u) return fail("Wrong email or password.", 401);
         if (banText(u)) return fail(banText(u), 403);
         return { status: 200, json: pub2(u, issue(u)) };
       }
@@ -148,7 +148,7 @@ function createAccounts(d) {
       case "/api/auth/reset": {
         const email = normEmail(body.email);
         const u = byEmail(email);
-        const pw = String(body.password || "");
+        const pw = (typeof body.password === "string" ? body.password : "");
         if (!u || !u.reset || u.reset.until < Date.now() || u.reset.tries >= 5) return fail("That code has expired. Ask for a new one.");
         if (u.reset.code !== d.sha(String(body.code || "").trim())) {
           u.reset.tries++;
@@ -198,10 +198,12 @@ function createAccounts(d) {
     req.on("end", () => {
       let body = {};
       try {
-        body = JSON.parse(raw || "{}");
+        // 40.21: plain objects only, and no toString / valueOf keys (String() on such an object throws -> 500s)
+        body = JSON.parse(raw || "{}", (k, v) => (k === "toString" || k === "valueOf" ? void 0 : v));
       } catch {
         return done({ status: 400, json: { error: "Bad request" } });
       }
+      if (!body || typeof body !== "object" || Array.isArray(body)) return done({ status: 400, json: { error: "Bad request" } });
       handle(path3, body, ip).then(done).catch((e) => {
         console.error("auth", e);
         done({ status: 500, json: { error: "Server error" } });
