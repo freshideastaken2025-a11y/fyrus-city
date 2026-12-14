@@ -15,7 +15,7 @@
   var QP = (window.__fyrusQuality && window.__fyrusQuality.params) || null, QN = (window.__fyrusQuality && window.__fyrusQuality.name) || 'balanced';
   var CROWD = (QP && QP.crowd) || { face: 14, hide: 150 }, LOW = QN === 'mobile' || QN === 'lite';
   var HIDE = +(Q.get('h32hide') || Math.min(120, CROWD.hide * 0.6)), NEAR = +(Q.get('h32near') || Math.max(3.5, CROWD.face * 0.6));
-  var BASE = '/assets/characters/human32/', VER = '?v=33.5';
+  var BASE = '/assets/characters/human32/', VER = '?v=33.6';
   var T = null, cache = {}, S = { created: 0, failed: 0, attached: 0, lastError: null, loads: 0 };
   var API = window.__fyrusHuman32 = { version: '32.1', stats: S };
   // claim the avatar factory slot so the older premium layer (glb/female-primary, box-like) never loads
