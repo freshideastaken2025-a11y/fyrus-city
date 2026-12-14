@@ -29,7 +29,7 @@
     // 40.13: one shared promise; this ran for every character created before the loaders were in, adding a script each time
     if (needP) return needP;
     if (!three().GLTFLoader) p = p.then(function () { return three().GLTFLoader || loadScript('/fyrus-gltf-loader.js?v=1.0.1'); });
-    if (!window.__fyrusLoco20) p = p.then(function () { return window.__fyrusLoco20 || loadScript('/fyrus-avatar20.js?v=20.16'); });
+    if (!window.__fyrusLoco20) p = p.then(function () { return window.__fyrusLoco20 || loadScript('/fyrus-avatar20.js?v=20.17'); });
     needP = p.then(function (v) { return v; }, function (e) { needP = null; throw e; });
     return needP;
   }

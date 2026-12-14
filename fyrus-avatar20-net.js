@@ -26,7 +26,7 @@
     if (window.THREE && window.THREE.GLTFLoader && window.__fyrusLoco20) return cb();
     var todo = [];
     if (!(window.THREE && window.THREE.GLTFLoader)) todo.push('/fyrus-gltf-loader.js?v=1.0.1');
-    if (!window.__fyrusLoco20) todo.push('/fyrus-avatar20.js?v=20.15');
+    if (!window.__fyrusLoco20) todo.push('/fyrus-avatar20.js?v=20.17');
     var n = todo.length;
     todo.forEach(function (src) { var s = document.createElement('script'); s.src = src; s.onload = function () { if (--n === 0) cb(); }; document.head.appendChild(s); });
   }

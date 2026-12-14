@@ -76,7 +76,7 @@
   async function start() {
     T = window.THREE; W = window.__fyrusW;
     if (!T.GLTFLoader) await load('/fyrus-gltf-loader.js?v=1.0.1');
-    if (!window.__fyrusLoco20) await load('/fyrus-avatar20.js?v=20.16');
+    if (!window.__fyrusLoco20) await load('/fyrus-avatar20.js?v=20.17');
     if (!T.GLTFLoader || !window.__fyrusLoco20) { S.errors++; S.lastError = 'loader'; return; }
     group = new T.Group(); group.name = 'p22-peds';
     if (AMB) { try { buildPigeons(); group.add(PG.mesh); } catch (e) { S.errors++; S.lastError = 'pigeons ' + (e && e.message); } }

@@ -141,7 +141,7 @@
     if (vLoading || VOFF) return; vLoading = true;
     try {
       if (!T.GLTFLoader) await vload('/fyrus-gltf-loader.js?v=1.0.1');
-      if (!window.__fyrusLoco20) await vload('/fyrus-avatar20.js?v=20.16');
+      if (!window.__fyrusLoco20) await vload('/fyrus-avatar20.js?v=20.17');
       for (var i = 0; i < VNAMES.length; i++) {
         var H32 = window.__fyrusHuman32;
         if (H32) {   // 32.1: procedural human vendors

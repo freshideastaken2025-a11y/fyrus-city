@@ -8,6 +8,8 @@
  * All locomotion clips share one gait phase, so feet stay in step while weights change; the phase rate follows
  * the blended natural cycle so the feet do not slide at the clip's natural speed. */
 (function () {
+  // 40.13: three add-ons used to load this file in parallel; run once
+  if (window.__fyrusLoco20) return;
   'use strict';
   var NAT = { Walk: 1.3, Jog: 2.6, Run: 4.0, WalkBack: 1.1, StrafeL: 1.1, StrafeR: 1.1 };   // m/s at timeScale 1
 
