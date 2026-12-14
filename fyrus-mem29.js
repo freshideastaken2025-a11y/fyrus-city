@@ -54,8 +54,16 @@
     try { if (performance.memory) { S.heapMB = Math.round(performance.memory.usedJSHeapSize / 1048576); S.heapBudgetMB = Math.round(performance.memory.jsHeapSizeLimit * 0.7 / 1048576); } } catch (e) {}
     var q = window.__fyrusQuality && window.__fyrusQuality.name;
     var over = (S.texMB != null && S.texMB > S.budgetTexMB) || (S.heapMB != null && S.heapBudgetMB && S.heapMB > S.heapBudgetMB);
-    if (over) S.over++;
-    if (over && q !== 'lite' && !S.suggested && !card) { S.suggested++; show('budget', 'The city is using about ' + S.texMB + ' MB of textures' + (S.heapMB ? ' and ' + S.heapMB + ' MB of memory' : '') + '. The Lite profile uses less and runs smoother on this phone.'); }
+    // 29.5: the first check (20 s) could land before engine17 had shrunk the sign canvases for phones, so it counted
+    // them at full size (about 850 MB measured, against about 210 MB once done) and phones got this card for nothing.
+    // Count only after that, and ask only after two over-budget checks in a row.
+    // Phones shrink canvases on engine17's first scan, which starts 12 s after the first rendered frame (later than this
+    // timer on a slow phone): until that scan has run, the count is of full-size canvases.
+    var E17 = window.__fyrusEngine17, d17 = null; try { d17 = E17 && E17.stats().dedupe; } catch (e) {}
+    var k = window.__fyrusQuality && window.__fyrusQuality.params && window.__fyrusQuality.params.texScale;
+    if (!TEST && d17 && (S.deferred || 0) < 4 && ((k && k < 1 && !d17.scans) || d17.pending > 0)) { S.deferred = (S.deferred || 0) + 1; return; }
+    if (over) { S.over++; S.streak = (S.streak || 0) + 1; } else S.streak = 0;
+    if (over && S.streak >= 2 && q !== 'lite' && !S.suggested && !card) { S.suggested++; show('budget', 'The city is using about ' + S.texMB + ' MB of textures' + (S.heapMB ? ' and ' + S.heapMB + ' MB of memory' : '') + '. The Lite profile uses less and runs smoother on this phone.'); }
   }
   setTimeout(function loop() { check(); setTimeout(loop, TEST ? 3000 : 15000); }, TEST ? 4000 : 20000);
   var iv = setInterval(function () { if (window.__fyrusW && window.__fyrusW.renderer) { hook(window.__fyrusW); clearInterval(iv); } }, 1000);

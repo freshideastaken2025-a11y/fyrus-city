@@ -239,7 +239,7 @@
   })();
   function texSig(t) { return [t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.flipY, t.generateMipmaps, t.encoding, t.premultiplyAlpha, t.offset.x, t.offset.y, t.repeat.x, t.repeat.y, t.rotation, t.center.x, t.center.y, t.matrixAutoUpdate].join('|'); }
   function dedupeScan(W) {
-    var now = performance.now(), found = new Map();
+    var now = performance.now(), found = new Map(); S.dedupe.scans = (S.dedupe.scans || 0) + 1;   // 40.8: mem29 waits for the first scan
     [W.world, W.home].forEach(function (sc) {
       if (!sc) return;
       sc.traverse(function (o) {
