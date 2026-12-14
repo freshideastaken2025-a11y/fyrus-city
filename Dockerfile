@@ -3,7 +3,7 @@
 FROM node:22-alpine
 WORKDIR /app
 COPY server.mjs ./server.mjs
-COPY index.html vector-bay.html ./public/
+COPY index.html vector-bay.html favicon.ico manifest.webmanifest ./public/
 COPY fyrus-*.js ./public/
 COPY vendor ./public/vendor
 COPY assets ./public/assets
