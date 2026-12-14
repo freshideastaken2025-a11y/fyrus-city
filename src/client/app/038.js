@@ -45,6 +45,48 @@ function holdKey40(k, label, aria) {
     k,
   );
 }
+// 40.11: a deploy restarts the server (1-2 min) and Wi-Fi drops happen; the client reconnected silently with a backoff
+// of up to 30 s while chat, trades and saves could not reach the server. Show it, offer "Retry now", and retry at once
+// when the browser comes back online or the tab is shown again.
+function NetPill40() {
+  let t = Y(),
+    st = t.net.status,
+    [late, setLate] = (0, nr.useState)(!1),
+    was = (0, nr.useRef)(!1);
+  st === "online" && (was.current = !0);
+  (0, nr.useEffect)(() => {
+    if (st === "online") return void setLate(!1);
+    let k = setTimeout(() => setLate(!0), 4e3);
+    return () => clearTimeout(k);
+  }, [st]);
+  (0, nr.useEffect)(() => {
+    let kick = () => {
+      if (document.visibilityState !== "hidden" && ot().net.status === "off" && !ot().net.banned) ((O.tries = 0), O.connect());
+    };
+    return (
+      window.addEventListener("online", kick),
+      document.addEventListener("visibilitychange", kick),
+      () => (window.removeEventListener("online", kick), document.removeEventListener("visibilitychange", kick))
+    );
+  }, []);
+  if (!late || !was.current || !t.session || t.net.banned || t.intro) return null;
+  return (0, D.jsxs)("div", {
+    className: "fixed z-40 left-1/2 -translate-x-1/2 top-16 sm:top-3 hud-box h-9 pl-3 pr-1 flex items-center gap-2 text-xs font-bold text-white whitespace-nowrap pop-in",
+    role: "status",
+    "aria-live": "polite",
+    children: [
+      (0, D.jsx)("span", { className: "w-2 h-2 rounded-full", style: { background: "#ffb347" } }),
+      st === "connecting" ? "Reconnecting\u2026" : "Connection lost \u00b7 retrying",
+      (0, D.jsx)("button", {
+        className: "btn btn-ghost btn-sm",
+        onClick: () => {
+          ((O.tries = 0), O.ws ? O.ws.close() : O.connect());
+        },
+        children: "Retry now",
+      }),
+    ],
+  });
+}
 function kA() {
   let t = Y(),
     [e, a] = (0, nr.useState)(!1);
@@ -656,6 +698,7 @@ function u5() {
         }),
       t.hud.open && !t.intro && (0, D.jsx)(bA, {}),
       (0, D.jsx)(xA, {}),
+      (0, D.jsx)(NetPill40, {}),
       (0, D.jsx)(yA, {}),
       t.inspect &&
         !t.intro &&

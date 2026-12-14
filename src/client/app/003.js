@@ -785,7 +785,8 @@ var bh = "fyrus.net.token",
             return;
           }
           // 24.6: exponential backoff with +-30 % jitter so many clients do not all reconnect in the same instant
-          let o = Math.min(3e4, 1e3 * 2 ** this.tries++) * (0.7 + Math.random() * 0.6);
+          // 40.11: capped at 10 s (was 30 s): after a deploy restart players waited up to ~40 s to come back
+          let o = Math.min(1e4, 1e3 * 2 ** this.tries++) * (0.7 + Math.random() * 0.6);
           setTimeout(() => this.connect(), o);
         }),
         (r.onerror = () => {}));
