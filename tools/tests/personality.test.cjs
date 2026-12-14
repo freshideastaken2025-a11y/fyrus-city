@@ -1,6 +1,6 @@
 // 27.7 personalities: every core character has a fixed profile that shapes replies and the prompt deterministically
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/characters.mjs', 'personality27.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const X = new Function(code + '\nreturn { AI_CHARS, AI_PERSONALITY, aiPersonaLines, aiWelcomeBack, aiFallback, aiMoodIndex };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

@@ -1,7 +1,7 @@
 // SEO patch guard: real robots.txt + sitemap.xml, <title>/description/canonical/JSON-LD inside <head>,
 // and the things players rely on (app fallback, /health, auth API, WebSocket) still work.
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-const APP = path.join(__dirname, '..', '..', 'app');
+const APP = path.join(__dirname, '..', '..');
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'fyrus-seo-'));
 const srv = spawn(process.execPath, [path.join(APP, 'server.mjs')], { env: { ...process.env, PORT: String(PORT), DATA_DIR: data, PUBLIC_DIR: APP, AI_LLM: 'off', NODE_ENV: 'production' }, stdio: 'ignore' });

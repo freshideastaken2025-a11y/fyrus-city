@@ -1,6 +1,6 @@
 // 28.8 health safety: AI citizens never give medical advice; crisis words get emergency pointers; game words are not caught.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/characters.mjs', 'ai27.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 const { aiHealth } = new Function(code + '\nreturn { aiHealth };')();
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

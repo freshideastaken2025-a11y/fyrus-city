@@ -1,6 +1,6 @@
 // 28.11 player-made activities unit test: create/join rules, suspended accounts, expiry cleanup, kill switch.
 const fs = require('fs'), path = require('path');
-const S = path.join(__dirname, '..', '..', 'app', 'src', 'server');
+const S = path.join(__dirname, '..', '..', 'src', 'server');
 const code = ['shared/data/characters.mjs', 'activities28.mjs'].map((f) => fs.readFileSync(path.join(S, f), 'utf8')).join('\n');
 let cb = null; const { createActs } = new Function('setInterval', code + '\nreturn { createActs };')((f) => { cb = f; return 0; });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

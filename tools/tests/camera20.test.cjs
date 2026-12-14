@@ -1,6 +1,6 @@
 // node tools/tests/camera20.test.cjs  - unit test for app/fyrus-camera20.js (no browser)
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const src = fs.readFileSync(path.join(__dirname, '../../app/fyrus-camera20.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../../fyrus-camera20.js'), 'utf8');
 function V(x, y, z) { return { x, y, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; } }; }
 function load(search) {
   const w = { location: { search: search || '' } };

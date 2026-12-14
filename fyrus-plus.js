@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.__fyrusPlus) return;
-  window.__fyrusPlus = { version: '1.4.0' };
+  window.__fyrusPlus = { version: '1.5.0' };
 
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem('fyrusPlus.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -601,12 +601,15 @@
     if (!entered && s && s.session && !s.intro && !s.goalOpen && !anyOpen()) {
       entered = true;
       setTimeout(function () {
-        // 29.5: phones skip the weather picker on first entry (one fewer full-screen card; Live time stays; the cloud button changes it)
-        var phone29 = (function () { try { return !/(^|,)(mobilehud|all)(,|$)/.test(new URLSearchParams(location.search).get('p29off') || '') && ('ontouchstart' in window) && Math.min(screen.width, screen.height) < 820; } catch (e) { return false; } })();
-        var mood29 = phone29 ? function (cb) { cb && cb(); } : openMood;
-        var next = function () { mood29(function () { if (!LS.get('id', null) && !LS.get('idAsked', false)) setTimeout(openIdFlow, 400); }); };
+        // 1.5: shorter first entry. Login -> city fly-over -> "What do you want to do first?" is enough; the opening
+        // film, the weather picker and the ID card no longer stack up after it (it used to be 8 screens before the city).
+        // The film stays in Book of Fyrus / the dock, weather in the cloud button (Live time is the default), the ID card
+        // in the dock. The ID card is offered once, gently, from the second visit on.
         var world = window.__fyrusWorld;
-        if (world && world.firstVisit && world.firstVisit()) world.playIntro(next); else next();
+        if (world && world.firstVisit && world.firstVisit()) { try { localStorage.setItem('fyrusWorld.introSeen', 'true'); } catch (e) {} }
+        var firstEntry = !LS.get('entered', false);
+        LS.set('entered', true);
+        if (!firstEntry && !LS.get('id', null) && !LS.get('idAsked', false)) setTimeout(function () { var s2 = S(); if (!anyOpen() && !(s2 && (s2.dailyOpen || s2.goalOpen || s2.intro))) openIdFlow(); }, 4000);
       }, 600);
     }
   }

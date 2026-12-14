@@ -2,7 +2,9 @@
 // the city uses: triangles, skeleton, animations (incl. every morph 'weights' channel target), 20 expression targets,
 // materials; and the originals in p57/ are byte-identical to the Phase 5.7 files (sha256 recorded below).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const A = path.join(__dirname, '..', '..', 'app', 'assets', 'characters');
+const A = path.join(__dirname, '..', '..', 'assets', 'characters');
+// The P57 avatars are kept out of this repo on purpose (licence review 30.7, see DEPLOY-NOTES): skip, don't fail.
+if (!fs.existsSync(path.join(A, 'p57'))) { console.log('SKIP avatar derivatives: assets/characters/p57 is not in this checkout'); process.exit(0); }
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 function glb(f) { const b = fs.readFileSync(f); const l = b.readUInt32LE(12); return JSON.parse(b.slice(20, 20 + l).toString('utf8')); }
 function tris(j) { let t = 0; j.meshes.forEach((m) => m.primitives.forEach((p) => { t += (p.indices != null ? j.accessors[p.indices].count : j.accessors[p.attributes.POSITION].count) / 3; })); return t; }

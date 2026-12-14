@@ -1,5 +1,5 @@
 // Unit test: Phase 16 fog-aware culling decisions (runs fyrus-engine16.js against three r149 in Node, no WebGL).
-const fs = require('fs'); const path = require('path'); const APP = path.join(__dirname, '..', '..', 'app');
+const fs = require('fs'); const path = require('path'); const APP = path.join(__dirname, '..', '..');
 // the exact three.js build the city serves (UMD; loaded via Function because app/package.json is type=module)
 const T = (() => { const m = { exports: {} }; new Function('exports', 'module', fs.readFileSync(path.join(APP, 'vendor', 'three', 'three-0.149.0.min.js'), 'utf8'))(m.exports, m); return m.exports; })();
 global.window = { THREE: T, location: { search: '?quality=balanced' }, localStorage: null, addEventListener() {} };

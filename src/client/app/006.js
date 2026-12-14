@@ -597,6 +597,8 @@ function uM() {
   (C((t) => ({ game: { ...t.game, emotes: t.game.emotes + 1 } })), xo("emote"));
 }
 function _2() {
+  // first visit: day 1 is claimed for the player with a toast instead of one more full-screen card on arrival
+  if (!V.game.lastDaily) return pM();
   V.game.lastDaily !== Hh() && C({ dailyOpen: !0 });
 }
 function pM() {

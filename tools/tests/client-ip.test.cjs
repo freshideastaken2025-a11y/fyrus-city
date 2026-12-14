@@ -1,7 +1,7 @@
 // 30.8 security: client IP for all limits. x-forwarded-for is honoured only from a loopback peer (a local reverse proxy),
 // and then only the right-most entry (the one the proxy appended); a direct public peer's header is ignored.
 const fs = require('fs'), path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'server', 'index.2.mjs'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'server', 'index.2.mjs'), 'utf8');
 const a = src.indexOf('var PROXY_HOPS'), b = src.indexOf('var server = http.createServer');
 const mk = (hops) => { process.env.TRUST_PROXY_HOPS = hops || ''; return new Function(src.slice(a, b) + '\nreturn clientIp;')(); };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
