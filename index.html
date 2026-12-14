@@ -1366,7 +1366,14 @@ var bh = "fyrus.net.token",
         if (this.lastMoney && this.lastMoney.k === k && now - this.lastMoney.at < 1500) return (DUP26.dropped++, !0);
         this.lastMoney = { k, at: now };
       }
-      return this.ws?.readyState === 1 ? (this.ws.send(JSON.stringify(e)), !0) : !1;
+      if (this.ws?.readyState === 1) return (this.ws.send(JSON.stringify(e)), !0);
+      // 40.12: an action the player just took (click / tap / key) that cannot reach the server says so, at most every 8 s;
+      // background sends (position, polling) stay silent
+      try {
+        let now = Date.now();
+        navigator.userActivation?.isActive && now - (this.lastLostToast || 0) > 8e3 && ((this.lastLostToast = now), F("Not sent: you are offline. Reconnecting\u2026", "warn"));
+      } catch {}
+      return !1;
     }
     pos(e) {
       let a = Date.now();
@@ -31941,7 +31948,7 @@ function AT27({ course: c, lesson: l }) {
       (0, A.jsxs)("form", {
         className: "flex gap-1.5",
         onSubmit: (ev) => {
-          (ev.preventDefault(), qq.trim() && (O.send({ t: "npc_say", npc: "teacher:" + c, text: qq.trim() }), sa({ text: "\u2026", source: "wait" }), sq("")));
+          (ev.preventDefault(), qq.trim() && (O.send({ t: "npc_say", npc: "teacher:" + c, text: qq.trim() }) ? (sa({ text: "\u2026", source: "wait" }), sq("")) : sa({ text: "You are offline. Ask again once you are reconnected.", source: "offline" })));
         },
         children: [
           (0, A.jsx)("input", { className: "field py-1 text-sm flex-1", "aria-label": "Ask the teacher", placeholder: `Ask the teacher about "${l}"`, value: qq, maxLength: 200, onChange: (ev) => sq(ev.target.value) }),
@@ -49290,7 +49297,7 @@ function W9() {
                     className: "mt-2 flex gap-1.5",
                     "data-shop-ask": e.id,
                     onSubmit: (ev) => {
-                      (ev.preventDefault(), aq.trim() && (O.send({ t: "npc_say", npc: "shop:" + e.id, text: aq.trim() }), saa({ text: "\u2026", source: "wait" }), saq("")));
+                      (ev.preventDefault(), aq.trim() && (O.send({ t: "npc_say", npc: "shop:" + e.id, text: aq.trim() }) ? (saa({ text: "\u2026", source: "wait" }), saq("")) : saa({ text: "You are offline. Ask again once you are reconnected.", source: "offline" })));
                     },
                     children: [
                       (0, Ot.jsx)("input", { className: "field py-1 text-sm flex-1", "aria-label": "Ask the shop assistant", placeholder: "Ask the assistant: what's good under 100?", value: aq, maxLength: 200, onChange: (ev) => saq(ev.target.value) }),

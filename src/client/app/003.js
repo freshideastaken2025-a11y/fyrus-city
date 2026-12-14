@@ -1173,7 +1173,14 @@ var bh = "fyrus.net.token",
         if (this.lastMoney && this.lastMoney.k === k && now - this.lastMoney.at < 1500) return (DUP26.dropped++, !0);
         this.lastMoney = { k, at: now };
       }
-      return this.ws?.readyState === 1 ? (this.ws.send(JSON.stringify(e)), !0) : !1;
+      if (this.ws?.readyState === 1) return (this.ws.send(JSON.stringify(e)), !0);
+      // 40.12: an action the player just took (click / tap / key) that cannot reach the server says so, at most every 8 s;
+      // background sends (position, polling) stay silent
+      try {
+        let now = Date.now();
+        navigator.userActivation?.isActive && now - (this.lastLostToast || 0) > 8e3 && ((this.lastLostToast = now), F("Not sent: you are offline. Reconnecting\u2026", "warn"));
+      } catch {}
+      return !1;
     }
     pos(e) {
       let a = Date.now();

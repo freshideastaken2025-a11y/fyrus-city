@@ -9,7 +9,7 @@ function AT27({ course: c, lesson: l }) {
       (0, A.jsxs)("form", {
         className: "flex gap-1.5",
         onSubmit: (ev) => {
-          (ev.preventDefault(), qq.trim() && (O.send({ t: "npc_say", npc: "teacher:" + c, text: qq.trim() }), sa({ text: "\u2026", source: "wait" }), sq("")));
+          (ev.preventDefault(), qq.trim() && (O.send({ t: "npc_say", npc: "teacher:" + c, text: qq.trim() }) ? (sa({ text: "\u2026", source: "wait" }), sq("")) : sa({ text: "You are offline. Ask again once you are reconnected.", source: "offline" })));
         },
         children: [
           (0, A.jsx)("input", { className: "field py-1 text-sm flex-1", "aria-label": "Ask the teacher", placeholder: `Ask the teacher about "${l}"`, value: qq, maxLength: 200, onChange: (ev) => sq(ev.target.value) }),

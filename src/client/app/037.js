@@ -98,7 +98,7 @@ function W9() {
                     className: "mt-2 flex gap-1.5",
                     "data-shop-ask": e.id,
                     onSubmit: (ev) => {
-                      (ev.preventDefault(), aq.trim() && (O.send({ t: "npc_say", npc: "shop:" + e.id, text: aq.trim() }), saa({ text: "\u2026", source: "wait" }), saq("")));
+                      (ev.preventDefault(), aq.trim() && (O.send({ t: "npc_say", npc: "shop:" + e.id, text: aq.trim() }) ? (saa({ text: "\u2026", source: "wait" }), saq("")) : saa({ text: "You are offline. Ask again once you are reconnected.", source: "offline" })));
                     },
                     children: [
                       (0, Ot.jsx)("input", { className: "field py-1 text-sm flex-1", "aria-label": "Ask the shop assistant", placeholder: "Ask the assistant: what's good under 100?", value: aq, maxLength: 200, onChange: (ev) => saq(ev.target.value) }),
