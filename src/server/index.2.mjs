@@ -39,6 +39,20 @@ else
         console.error("restored from backup", n, Object.keys(db.users).length, "users");
         break;
       } catch {}
+    // 40.5: if every 10-minute copy is unreadable too, fall back to the newest daily copy (gzip, 14 days)
+    if (!PERSIST.loadedFrom) {
+      let daily = [];
+      try {
+        daily = fs2.readdirSync(path2.join(BACKUP_DIR, "daily")).filter((n) => /^fyrus-\d{4}-\d\d-\d\d\.json\.gz$/.test(n)).sort().reverse();
+      } catch {}
+      for (const n of daily)
+        try {
+          db = { ...db, ...JSON.parse(zlib2.gunzipSync(fs2.readFileSync(path2.join(BACKUP_DIR, "daily", n))).toString("utf8")) };
+          PERSIST.loadedFrom = "daily:" + n;
+          console.error("restored from daily backup", n, Object.keys(db.users).length, "users");
+          break;
+        } catch {}
+    }
     if (!PERSIST.loadedFrom) {
       PERSIST.loadedFrom = "fresh-after-corrupt";
       console.error("no readable backup: starting empty; the corrupt file was kept");
@@ -54,6 +68,24 @@ function backup() {
     PERSIST.backups++;
     const list = fs2.readdirSync(BACKUP_DIR).filter((n) => /^fyrus-\d+\.json$/.test(n)).sort();
     list.slice(0, Math.max(0, list.length - 36)).forEach((n) => fs2.unlinkSync(path2.join(BACKUP_DIR, n)));
+    // 40.5: the 36 rolling copies only reach ~6 hours back; keep one gzip copy per day (database + money ledger) for
+    // 14 days, as the privacy page says, so a problem found the next morning can still be undone
+    const day = new Date().toISOString().slice(0, 10), DD = path2.join(BACKUP_DIR, "daily");
+    const dayFile = path2.join(DD, "fyrus-" + day + ".json.gz");
+    if (!fs2.existsSync(dayFile)) {
+      fs2.mkdirSync(DD, { recursive: true });
+      fs2.writeFileSync(dayFile + ".tmp", zlib2.gzipSync(fs2.readFileSync(dbFile)));
+      fs2.renameSync(dayFile + ".tmp", dayFile);
+      const lf = path2.join(DATA_DIR, "ledger.jsonl");
+      if (fs2.existsSync(lf)) fs2.writeFileSync(path2.join(DD, "ledger-" + day + ".jsonl.gz"), zlib2.gzipSync(fs2.readFileSync(lf)));
+      PERSIST.daily = (PERSIST.daily || 0) + 1;
+      const keep = (re) => {
+        const l = fs2.readdirSync(DD).filter((n) => re.test(n)).sort();
+        l.slice(0, Math.max(0, l.length - 14)).forEach((n) => fs2.unlinkSync(path2.join(DD, n)));
+      };
+      keep(/^fyrus-\d{4}-\d\d-\d\d\.json\.gz$/);
+      keep(/^ledger-\d{4}-\d\d-\d\d\.jsonl\.gz$/);
+    }
   } catch (e) {
     console.error("backup failed", e);
   }
@@ -125,7 +157,8 @@ var findByNumber = (n) => {
   if (moved) {
     console.log("moved", moved, "numbers to +2040");
     try {
-      fs2.writeFileSync(dbFile, JSON.stringify(db));
+      fs2.writeFileSync(dbFile + ".tmp", JSON.stringify(db));
+      fs2.renameSync(dbFile + ".tmp", dbFile);
     } catch {
     }
   }
