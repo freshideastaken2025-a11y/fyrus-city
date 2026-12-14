@@ -129,6 +129,22 @@ for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   flush();
   process.exit(0);
 });
+// 40.5: a bug that throws outside a try used to kill the process with up to one save-delay of changes unsaved
+// (balances, chats, plots). Save first, then exit so the container restarts clean. A rejected promise nobody
+// handled is logged and saved, and the city keeps running (Node would otherwise exit on it).
+var CRASH = { exceptions: 0, rejections: 0, last: null };
+process.on("uncaughtException", (e) => {
+  CRASH.exceptions++;
+  console.error("FATAL uncaught exception, saving before exit:", e && e.stack || e);
+  flush();
+  process.exit(1);
+});
+process.on("unhandledRejection", (e) => {
+  CRASH.rejections++;
+  CRASH.last = String(e && e.message || e).slice(0, 200);
+  console.error("unhandled promise rejection (kept running):", e && e.stack || e);
+  save(true);
+});
 var sha = (s) => crypto3.createHash("sha256").update(s).digest("hex");
 var rid = (n = 12) => crypto3.randomBytes(n).toString("base64url");
 function newNumber() {
